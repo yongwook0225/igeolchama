@@ -53,7 +53,7 @@ GitHub Pages는 실시간 서버를 못 돌리므로 `server/`는 따로 올린�
 | `src/lobby.js` | 첫 화면의 이름과 서버 선택 |
 | `server/index.js` | 실시간 서버(방, 신호등, 간판, 도배 막기) |
 | `src/annoyance.js` | 가짜 알림, 도망가는 팝업, 연타 감지 |
-| `src/neighbors.css` | 이제 좀 끊자, 루트토리 배너(PC는 좌우, 모바일은 위쪽 띠)와 게임 화면(`#stage`) 크기. 문구와 링크는 `index.html`의 `#nb` |
+| `src/neighbors.css` | 이제 좀 끊자, 루트토리, 링잇, 갈사람 배너(PC는 본 화면을 줄여 왼쪽 열에, 휴대폰은 위쪽 띠)와 게임 화면(`#stage`) 크기. 문구와 링크는 `index.html`의 `#nb` |
 | `src/stats.js` | 몰래 재는 행동 기록과 누적 기록(localStorage) |
 | `src/result.js` | 진단서, 인증서, 복사와 이미지 저장 |
 
