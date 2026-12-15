@@ -6,8 +6,42 @@
   <title>이걸참아?</title>
   <meta name="description" content="퇴근하고 집에 가는 게임. 가는 길에 거슬리는 게 좀 있습니다." />
   <link rel="stylesheet" href="/src/style.css" />
+  <link rel="stylesheet" href="/src/neighbors.css" />
 </head>
 <body>
+  <nav id="nb" aria-label="다른 서비스">
+    <a class="nb nb-kkeunja" href="https://zhfpdlwmej-creator.github.io/ije-jom-kkeunja/" target="_blank" rel="noopener" draggable="false" aria-label="광고: 이제 좀 끊자. 술, 담배, 게임을 화면에서만 하고 버리는 웹앱 (새 창)">
+      <svg class="nb-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#33456f"/><path fill="#c98d4f" d="M12 20h8v9h-8z"/><path fill="#fbf6ea" d="M12 9h8v11h-8z"/><path fill="#ff6a3d" d="M12 5h8v4h-8z"/></svg>
+      <b>이제 좀 끊자</b>
+      <span class="nb-copy">술, 담배, 게임을<br> 화면에서 버리기</span>
+      <svg class="nb-scene" viewBox="0 0 160 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <path d="M92 92c-16-18 14-28 0-48s10-26 2-44" fill="none" stroke="#fff8ec" stroke-opacity=".35" stroke-width="7" stroke-linecap="round"/>
+        <g transform="rotate(14 92 150)"><path fill="#ff6a3d" d="M83 100h18v10H83z"/><path fill="#fbf6ea" d="M83 110h18v50H83z"/><path fill="#c98d4f" d="M83 160h18v40H83z"/></g>
+        <g transform="rotate(-16 54 160)"><path fill="#3f9b63" d="M47 108h14v22c0 8 10 12 10 24v60H37v-60c0-12 10-16 10-24z"/><path fill="#d9e6d6" d="M46 102h16v10H46z"/><path fill="#fffaf0" d="M37 160h34v26H37z"/></g>
+        <path fill="#6d7a99" d="M30 196h100l-9 94H39z"/><path fill="#8f9bb8" d="M24 188h112v14H24z"/><path d="M56 216l4 58M80 216v58M104 216l-4 58" stroke="#4d5977" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+      <span class="nb-go">버리러 가기</span>
+      <small>광고</small>
+    </a>
+    <a class="nb nb-route" href="https://routetory.kr/" target="_blank" rel="noopener" draggable="false" aria-label="광고: 루트토리. AI가 만들어 주는 여행 코스 (새 창)">
+      <svg class="nb-icon" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#f2542d"/><circle cx="7" cy="25" r="2.1" fill="#fff"/><circle cx="12.5" cy="22" r="1.4" fill="#fff"/><g transform="translate(19 13) rotate(-26) scale(.0825)"><path d="M132 0L-112-84-30 12Z" fill="#fff"/><path d="M132 0L-30 12-50 90Z" fill="#ffe1d6"/><path d="M-30 12L-50 90-4 34Z" fill="#ffc2ad"/></g></svg>
+      <b>루트토리</b>
+      <span class="nb-copy">AI가 짜 주는<br> 여행 코스</span>
+      <svg class="nb-scene" viewBox="0 0 160 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs><linearGradient id="nbCoral" x2="1" y2="1"><stop stop-color="#ff8a5c"/><stop offset="1" stop-color="#f2542d"/></linearGradient></defs>
+        <path fill="url(#nbCoral)" d="M0 70C40 40 110 96 160 52V300H0z"/>
+        <path d="M30 262C84 272 128 246 98 216S38 190 68 164 112 150 108 132" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-dasharray=".1 13"/>
+        <circle cx="30" cy="262" r="10" fill="#fff"/><circle cx="30" cy="262" r="4" fill="#f2542d"/>
+        <g fill="#fff"><path d="M112 236c-9-12-14-17-14-25a14 14 0 0 1 28 0c0 8-5 13-14 25z"/><path d="M52 198c-9-12-14-17-14-25a14 14 0 0 1 28 0c0 8-5 13-14 25z"/></g><g fill="#f2542d"><circle cx="112" cy="211" r="5"/><circle cx="52" cy="173" r="5"/></g>
+        <g transform="translate(100 110) rotate(-26) scale(.36)"><path d="M132 0L-112-84-30 12Z" fill="#fff"/><path d="M132 0L-30 12-50 90Z" fill="#ffe1d6"/><path d="M-30 12L-50 90-4 34Z" fill="#ffc2ad"/></g>
+      </svg>
+      <span class="nb-go">코스 만들기</span>
+      <small>광고</small>
+    </a>
+  </nav>
+
+  <!-- 게임 화면은 전부 이 안에서 배치된다. 배너 자리만큼 줄어든다 -->
+  <div id="stage">
   <canvas id="scene" aria-label="게임 화면"></canvas>
   <div id="vignette" aria-hidden="true"></div>
 
@@ -94,6 +128,7 @@
   </main>
 
   <div id="result" hidden role="dialog" aria-modal="true" aria-labelledby="resultTitle"></div>
+  </div>
 
   <script type="module" src="/src/main.js"></script>
 </body>

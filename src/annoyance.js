@@ -4,6 +4,8 @@ import { device, onTap } from './touch.js';
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const rand = (a, b) => a + Math.random() * (b - a);
 
+const stage = document.getElementById('stage');
+
 // 구역과 상관없이 계속 끼어드는 방해 요소: 가짜 알림, 도망가는 팝업, 연타 감지
 export class Annoyance {
   constructor(game) {
@@ -56,10 +58,10 @@ export class Annoyance {
 
   // 방해 요소가 놓일 수 있는 범위. 혈압계, 포기 버튼, 터치 버튼은 가리지 않는다.
   area(el) {
-    const [w, h] = [innerWidth - el.offsetWidth, innerHeight - el.offsetHeight];
+    const [w, h] = [stage.clientWidth - el.offsetWidth, stage.clientHeight - el.offsetHeight];
     let a = { x0: 20, x1: w - 20, y0: 230, y1: h - 100 };
     if (device.touch) {
-      a = innerWidth > innerHeight
+      a = stage.clientWidth > stage.clientHeight
         ? { x0: 176, x1: w - 150, y0: 84, y1: h - 14 }
         : { x0: 10, x1: w - 10, y0: 222, y1: h - 236 };
     }
@@ -141,7 +143,9 @@ export class Annoyance {
     }
   }
 
-  dodge(it, cx = innerWidth / 2, cy = innerHeight / 2) {
+  // cx, cy 는 창 기준, 팝업 위치는 게임 화면 기준
+  dodge(it, cx, cy) {
+    const s = stage.getBoundingClientRect();
     it.dodges++;
     this.game.stats.chased++;
     it.lock = performance.now() + 180;
@@ -152,7 +156,7 @@ export class Annoyance {
     for (let i = 0; i < 12; i++) {
       x = rand(a.x0, a.x1);
       y = rand(a.y0, a.y1);
-      if (Math.hypot(x + it.el.offsetWidth - cx, y - cy) > (device.touch ? 110 : 260)) break;
+      if (Math.hypot(s.left + x + it.el.offsetWidth - cx, s.top + y - cy) > (device.touch ? 110 : 260)) break;
     }
     it.el.style.left = `${x}px`;
     it.el.style.top = `${y}px`;

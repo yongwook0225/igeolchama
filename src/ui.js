@@ -127,7 +127,8 @@ export class UI {
     w.append(h, p);
     w.style.top = ['46%', '38%', '62%'][i % 3];
     $('warnings').append(w);
-    w.style.left = `${Math.max(8, Math.min(innerWidth * [0.12, 0.58, 0.34][i % 3], innerWidth - w.offsetWidth - 8))}px`;
+    const room = $('stage').clientWidth;
+    w.style.left = `${Math.max(8, Math.min(room * [0.12, 0.58, 0.34][i % 3], room - w.offsetWidth - 8))}px`;
   }
   clearWarnings() { $('warnings').replaceChildren(); }
 

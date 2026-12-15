@@ -28,6 +28,8 @@ const calmMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const { clamp, degToRad, radToDeg } = THREE.MathUtils;
 const HAZE = 0xd79a86;
 
+const $stage = document.getElementById('stage');
+
 export class Game {
   constructor(canvas) {
     this.canvas = canvas;
@@ -68,7 +70,7 @@ export class Game {
     this.player.reset(START);
     this.input.onPress((code) => this.onPress(code));
     this.bindLook();
-    addEventListener('resize', () => this.resize());
+    new ResizeObserver(() => this.resize()).observe($stage); // 창 크기뿐 아니라 배너가 접힐 때도 맞춘다
     this.resize();
   }
 
@@ -90,8 +92,8 @@ export class Game {
   }
 
   resize() {
-    const w = innerWidth || 1;
-    const h = innerHeight || 1;
+    const w = $stage.clientWidth || 1;
+    const h = $stage.clientHeight || 1;
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, device.touch ? 1.5 : 2));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;

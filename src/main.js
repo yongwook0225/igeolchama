@@ -29,6 +29,7 @@ game.resize();
 
 // 마우스로 누른 버튼에 포커스가 남으면 스페이스 점프가 그 버튼을 다시 누르게 된다
 addEventListener('click', (e) => { if (e.detail && game.state === 'playing') e.target.closest('button')?.blur(); });
+for (const a of document.querySelectorAll('.nb')) a.addEventListener('click', () => a.blur());
 
 const life = loadLifetime();
 $('lifetime').textContent = life.runs
