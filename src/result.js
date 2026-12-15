@@ -109,7 +109,7 @@ function drawCertificate(stats, { held, broke }) {
 
   g.fillStyle = '#1b231d';
   g.font = `900 66px ${FONT}`;
-  g.fillText('ㅇ걸 참은 독한 놈 인증서', W / 2, 158);
+  g.fillText('이걸 참은 독한 놈 인증서', W / 2, 158);
 
   const fit = (text, y, size, weight) => {
     g.font = `${weight} ${size}px ${FONT}`;
@@ -174,7 +174,7 @@ export function showResult({ cleared, place, reason, stats, life, onRestart, onL
   let headline;
 
   if (cleared) {
-    headline = `ㅇ걸 참은 독한 놈 인증서 발급 (버틴 시간: ${Math.floor(stats.time)}초)`;
+    headline = `이걸 참은 독한 놈 인증서 발급 (버틴 시간: ${Math.floor(stats.time)}초)`;
     sheet.className = 'sheet cert';
     const cv = drawCertificate(stats, rep);
     cv.setAttribute('role', 'img');
