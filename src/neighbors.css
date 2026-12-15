@@ -1,61 +1,33 @@
-/* 이웃 서비스 배너. PC와 태블릿은 왼쪽에 네 장을 쌓고, 휴대폰은 위쪽 얇은 띠다.
+/* 이웃 서비스 배너: 화면 맨 아래의 얇은 바. PC는 두 곳, 휴대폰은 한 곳만 보인다.
+   어느 곳이 보일지는 index.html 의 #nb 바로 아래 스크립트가 접속할 때마다 고른다.
    광고 차단기가 지우지 않도록 이름에 ad, banner 를 쓰지 않는다. */
-:root { --nb-bar: 46px; }
-.nb { color: var(--nb-ink); text-decoration: none; font-family: "IBM Plex Sans KR", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: manipulation; cursor: pointer; overflow: hidden; background: var(--nb-bg); }
-.nb:focus-visible { outline: 3px solid #f5c518; outline-offset: -3px; }
-.nb b { font-weight: 900; white-space: nowrap; }
-.nb small { font-size: 11px; font-weight: 400; line-height: 1; opacity: .75; }
-.nb-chama { --nb-bg: #16303f; --nb-ink: #fff; --nb-name: #f5c518; --nb-go: #d3201f; --nb-goink: #fff; }
-.nb-kkeunja { --nb-bg: #1d2a4c; --nb-ink: #fff8ec; --nb-name: #fff8ec; --nb-go: #fff8ec; --nb-goink: #1c2238; }
-.nb-route { --nb-bg: linear-gradient(135deg, #e44a22, #c23610); --nb-ink: #fff; --nb-name: #fff; --nb-go: #fff; --nb-goink: #b8330f; }
-.nb-lynkit { --nb-bg: linear-gradient(135deg, #0a8571, #0b6a94); --nb-ink: #fff; --nb-name: #fff; --nb-go: #fff; --nb-goink: #08695a; }
-.nb-gal { --nb-bg: #f5f1ec; --nb-ink: #2b2545; --nb-name: #2b2545; --nb-go: #ffe07a; --nb-goink: #2b2545; }
-.nb b { color: var(--nb-name); }
-.nb-kkeunja b { font-family: "Gowun Batang", "Batang", "AppleMyungjo", serif; }
+:root { --nb-bar: 56px; --nb-safe: env(safe-area-inset-bottom, 0px); }
+#nb { position: fixed; inset: auto 0 0; z-index: 5; display: flex; align-items: center; justify-content: center; gap: 12px; height: calc(var(--nb-bar) + var(--nb-safe)); padding: 0 max(12px, env(safe-area-inset-right)) var(--nb-safe) max(12px, env(safe-area-inset-left)); background: #141821; border-top: 1px solid rgba(255, 255, 255, .08); color: #e8ebf0; font-family: "IBM Plex Sans KR", "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+#nb::after { content: "광고"; flex: none; font-size: 11px; line-height: 1; opacity: .6; }
+.nb { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; word-break: keep-all; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: manipulation; }
+.nb:focus-visible { outline: 2px solid #f5c518; outline-offset: -2px; }
+.nb ~ .nb { display: none; }
+.nb-icon { flex: none; width: 32px; height: 32px; }
+.nb-text { flex: 1 1 0; min-width: 0; display: grid; gap: 2px; line-height: 1.25; }
+.nb b, .nb-copy { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nb b { font-size: 14px; font-weight: 700; }
+.nb-copy { font-size: 12px; color: #aab2bf; }
+.nb-go { display: none; flex: none; font-size: 13px; color: #cdd3dc; }
+.nb-go::after { content: " ›"; }
 
-/* 위쪽 띠 */
-#nb { flex: none; position: relative; z-index: 5; display: grid; grid-template-columns: auto repeat(4, minmax(0, 1fr)); width: 100%; height: calc(var(--nb-bar) + env(safe-area-inset-top)); padding-top: env(safe-area-inset-top); background: #10161c; }
-#nb::before { content: "광고"; align-self: center; padding: 0 5px; font: 11px/1 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; color: #c9d0d4; }
-.nb { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; height: var(--nb-bar); padding: 0 1px; }
-.nb b { font-size: 11px; line-height: 1.2; letter-spacing: -.03em; }
-.nb-icon { flex: none; width: 22px; height: 22px; }
-.nb-copy, .nb-scene, .nb-go, .nb small { display: none; }
-@media (min-width: 480px) { .nb { flex-direction: row; gap: 6px; } .nb b { font-size: 13px; } }
+/* 본 화면은 바를 뺀 나머지를 모두 쓴다. contain 덕분에 안쪽의 position: fixed 도 이 상자가 기준이다 */
+#stage { position: fixed; inset: 0 0 calc(var(--nb-bar) + var(--nb-safe)); contain: layout paint; }
 
-/* 왼쪽 광고 열: 본 화면은 남은 자리를 모두 쓴다. 카드 안의 크기는 카드 크기(cqw, cqh)를 따른다 */
-#stage { position: fixed; inset: calc(var(--nb-bar) + env(safe-area-inset-top)) 0 0; contain: layout paint; }
-@media (min-width: 700px) and (min-height: 481px) {
-  :root { --nb-side: clamp(160px, 18vw, 320px); }
-  #stage { inset: 12px 12px 12px calc(var(--nb-side) + 24px); border-radius: 12px; }
-  #nb { position: fixed; left: 12px; top: 12px; bottom: 12px; width: var(--nb-side); height: auto; padding: 0; grid-template: repeat(4, minmax(0, 1fr)) / 1fr; gap: 10px; background: none; }
-  #nb::before { content: none; }
-  .nb { position: relative; container-type: size; height: auto; flex-direction: column; justify-content: flex-start; gap: 0; padding: 0; border-radius: 12px; text-align: center; }
-  .nb-icon { display: none; }
-  .nb b { margin-top: max(22px, 8cqh); font-size: min(14cqw, 15cqh); line-height: 1.1; letter-spacing: -.04em; }
-  .nb small { display: block; position: absolute; top: 8px; right: 9px; }
-  .nb-copy { display: block; margin-top: 3cqh; font-size: clamp(12px, min(7.5cqw, 7cqh), 19px); line-height: 1.35; }
-  .nb-scene { display: block; flex: 1 1 0; min-height: 0; width: 88%; margin: 4cqh 0; }
-  .nb-go { display: grid; place-items: center; flex: none; width: calc(100% - 20px); height: clamp(32px, 16cqh, 48px); margin-bottom: 10px; border-radius: 8px; background: var(--nb-go); color: var(--nb-goink); font-size: clamp(13px, 7cqw, 18px); font-weight: 700; }
-  .nb:hover .nb-go { filter: brightness(1.1); }
-  @container (max-height: 235px) { .nb-go { display: none; } .nb-scene { margin-bottom: 8px; } }
-  @container (max-height: 125px) { .nb-scene { display: none; } }
+@media (min-width: 480px) { .nb-go { display: block; } }
+@media (min-width: 760px) and (min-height: 481px) {
+  :root { --nb-bar: 68px; }
+  .nb { flex: 0 1 440px; height: 48px; padding: 0 14px 0 8px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 12px; background: rgba(255, 255, 255, .04); transition: background .15s; }
+  .nb ~ .nb { display: flex; }
+  .nb:hover { background: rgba(255, 255, 255, .09); }
 }
+@media (max-height: 480px) { :root { --nb-bar: 44px; } .nb-icon { width: 28px; height: 28px; } .nb b { font-size: 13px; } .nb-copy { font-size: 11px; } }
 
-/* 게임 화면(#stage)은 contain 덕분에 안쪽의 position: fixed 가 이 상자를 기준으로 잡힌다 */
-body { background: #10161c; }
-@media (min-width: 700px) and (min-height: 481px) {
-  #title { padding: 5vh 4vw; }
-  #title h1 { font-size: min(10.5vw, 24vh, 190px); }
-  #progress { width: min(420px, 100% - 680px); }
-  .touch #toasts { max-width: calc(100% - 20px); }
-}
-/* 줄어든 화면에서는 혈압계와 포기 버튼 사이가 좁아 진행률을 그 아래로 내린다 */
-@media (min-width: 700px) and (min-height: 481px) and (max-width: 1100px) {
-  #progress { top: 250px; width: min(420px, 100% - 20px); }
-}
-/* 가로로 눕힌 휴대폰은 높이가 모자라서 플레이하는 동안만 띠를 접는다 */
-@media (orientation: landscape) and (max-height: 480px) {
-  :root { --nb-bar: 38px; }
-  body:has(#hud:not([hidden])):has(#result[hidden]) #nb { display: none; }
-  body:has(#hud:not([hidden])):has(#result[hidden]) #stage { top: 0; }
-}
+body { background: #141821; }
+/* 플레이하는 동안에는 바를 접고 화면을 다 쓴다. 시작 화면과 결과 화면에서만 보인다 */
+body:has(#hud:not([hidden])):has(#result[hidden]) #nb { display: none; }
+body:has(#hud:not([hidden])):has(#result[hidden]) #stage { bottom: 0; }
