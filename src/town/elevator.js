@@ -5,6 +5,7 @@ import { FONT } from '../textures.js';
 import { HOME } from './map.js';
 
 const R = 1.7; // 승강기 반폭
+const ROOM = R - 0.48; // 타고 있을 때 몸이 움직일 수 있는 폭
 const WARN_AT = [0.7, 1.35, 2];
 
 // 빌라 바깥에 붙은 유리 엘리베이터. 99%에서 멈추고, 거기서 움직이면 1층으로 돌아간다.
@@ -55,7 +56,7 @@ export class Elevator {
     world.collider(x - R - 0.2, x - R + 0.08, 0, E.top + 4, z - R, z + R, false);
     world.collider(x + R - 0.08, x + R + 0.2, 0, E.top + 4, z - R, z + R, false);
     this.gate = world.collider(x - R, x + R, 0, E.top + 4, z + R - 0.08, z + R + 0.2, false);
-    this.back = world.collider(x - R, x + R, E.top - 0.5, E.top + 4, z - R - 0.2, z - R + 0.05, false);
+    this.back = world.collider(x - R, x + R, 0, E.top + 4, z - R - 0.2, z - R + 0.05, false);
     this.reset();
   }
 
@@ -65,6 +66,7 @@ export class Elevator {
     this.t = 0;
     this.stall = 0;
     this.settle = 0;
+    this.riding = false;
     this.note = 0;
     this.noteT = 0;
     this.warned = 0;
@@ -105,23 +107,32 @@ export class Elevator {
   update(dt, game) {
     const { player, ui } = game;
     const p = player.pos;
-    const inside = Math.abs(p.x - HOME.x) < R - 0.35 && Math.abs(p.z - HOME.z) < R - 0.35 && p.y > this.y - 1.5;
+    const dx = Math.abs(p.x - HOME.x);
+    const dz = p.z - HOME.z;
     const prev = this.y;
     this.open += ((this.state === 'down' ? 1 : 0) - this.open) * Math.min(1, dt * 6);
 
     if (this.state === 'down') {
-      this.settle = inside && player.grounded ? this.settle + dt : 0;
+      const aboard = dx < R && dz < R - 0.1 && dz > -R - 0.2 && p.y < 1.5;
+      this.settle = aboard && player.grounded ? this.settle + dt : 0;
+      this.draw('1층', aboard ? '문이 닫힙니다' : dx < 2.2 && dz < 3.4 ? '한 걸음 더 안으로' : '타세요', '#ffd23f');
       if (this.settle > 0.45) this.go(game);
     } else if (this.state === 'up') this.rise(dt, game);
     else if (this.state === 'stall') this.stalled(dt, game);
     else if (this.state === 'drop') {
       this.y = Math.max(0, this.y - dt * 9);
       this.draw(`${this.storey()}층`, '내려갑니다', '#ff5a4a');
-      if (this.y === 0) { if (inside) this.go(game); else this.reset(); }
+      if (this.y === 0) this.go(game);
     } else if (this.state === 'open' && p.y < 4) this.reset(); // 옥상에서 떨어졌으면 다시 부른다
 
+    // 출발하면 문에 걸치거나 벽에 붙어 있어도 반드시 같이 탄다
+    if (this.state === 'open') this.riding = false;
+    if (this.riding) {
+      p.x = Math.min(HOME.x + ROOM, Math.max(HOME.x - ROOM, p.x));
+      p.z = Math.min(HOME.z + ROOM, Math.max(HOME.z - ROOM, p.z));
+    }
     // 바닥이 움직인 만큼 같이 움직인다
-    if (inside && this.y !== prev && (player.ground === this.floor || p.y < this.y + 0.06)) p.y = this.y + 0.06;
+    if ((this.riding || (dx < R && Math.abs(dz) < R)) && this.y !== prev && (player.ground === this.floor || p.y < this.y + 0.06)) p.y = this.y + 0.06;
     this.apply();
     if (this.state === 'down' || this.state === 'open') ui.progress(null);
   }
@@ -130,6 +141,7 @@ export class Elevator {
 
   go(game) {
     this.state = 'up';
+    this.riding = true;
     this.t = 0;
     this.warned = 0;
     this.settle = 0;
