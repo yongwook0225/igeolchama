@@ -1,4 +1,6 @@
 import { Game } from './game.js';
+import { EMOTES } from './config.js';
+import { Lobby } from './lobby.js';
 import { loadLifetime } from './stats.js';
 import { onTap, TouchPads } from './touch.js';
 
@@ -6,7 +8,17 @@ const $ = (id) => document.getElementById(id);
 const game = new Game($('scene'));
 game.pads = new TouchPads(game.input);
 
-$('start').addEventListener('click', () => game.start());
+new Lobby(game);
+EMOTES.forEach((text, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.tabIndex = -1;
+  b.innerHTML = `<i>${i + 1}</i>`;
+  b.append(text);
+  onTap(b, () => { $('sayList').hidden = true; game.say(i); });
+  $('sayList').append(b);
+});
+onTap($('sayBtn'), () => { $('sayList').hidden = !$('sayList').hidden; });
 onTap($('giveUp'), () => game.giveUp('button'));
 onTap($('phone'), () => game.tapPhone());
 // 포기 버튼 위에서 망설인 횟수도 몰래 센다

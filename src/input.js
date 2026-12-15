@@ -9,7 +9,7 @@ export class Input {
     this.listeners = [];
     this.captureKeys = false; // 플레이 중에만 스페이스/방향키 기본 동작을 막는다
     addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === 'INPUT') return;
       const code = ALIAS[e.code] || e.code;
       if (this.captureKeys && MOVE.includes(code)) e.preventDefault();
       if (!e.repeat) this.press(code, e);

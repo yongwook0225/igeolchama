@@ -84,6 +84,8 @@ export class Sfx {
   creak() { this.tone(190, 0.5, { type: 'sawtooth', vol: 0.09, to: 320 }); this.noise(0.4, { vol: 0.08, freq: 1500, to: 700, q: 6 }); }
   water() { this.noise(1.1, { vol: 0.5, freq: 900, to: 2600, q: 0.5 }); }
   mumble() { for (let i = 0; i < 5; i++) this.tone(190 + (i % 3) * 45, 0.09, { type: 'square', vol: 0.07, delay: i * 0.11 }); }
+  flap() { for (let i = 0; i < 12; i++) this.noise(0.07, { vol: 0.3, freq: 700 + (i % 3) * 260, to: 350, delay: i * 0.055 }); }
+  ref() { this.tone(2350, 0.35, { type: 'square', vol: 0.07, to: 2500 }); this.tone(2420, 0.35, { type: 'square', vol: 0.06, to: 2300 }); }
   // 통화 대기음 느낌의 루프. step 은 0부터 계속 증가한다.
   holdMusic(step) {
     const mel = [659, 0, 784, 880, 0, 784, 659, 0, 587, 0, 698, 784, 0, 698, 587, 0];

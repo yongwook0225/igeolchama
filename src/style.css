@@ -49,6 +49,18 @@ kbd { display: inline-grid; place-items: center; min-width: 30px; height: 30px; 
 .zone-chip { position: absolute; top: 204px; left: 16px; display: flex; gap: 10px; align-items: baseline; padding: 8px 16px; background: var(--ink); color: #fff; border-radius: 6px; font-size: 16px; white-space: nowrap; }
 .zone-chip i { color: var(--yellow); display: grid; align-self: center; }
 
+#crowdText { padding-left: 10px; border-left: 1px solid rgba(255, 255, 255, 0.35); font-size: 14px; }
+#feed { position: absolute; left: 16px; top: 252px; display: grid; gap: 4px; justify-items: start; max-width: 340px; }
+#feed p { padding: 4px 10px; background: rgba(27, 35, 29, 0.62); color: #fff; border-radius: 4px; font-size: 13px; font-weight: 600; animation: pop 0.2s ease-out; }
+#say { position: absolute; left: 22px; bottom: 26px; display: grid; gap: 8px; justify-items: start; }
+#say button { pointer-events: auto; border: 0; background: var(--paper); border-radius: 10px; font-weight: 800; }
+#sayBtn { padding: 14px 20px; font-size: 18px; }
+#sayList { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#sayList button { padding: 9px 14px; font-size: 15px; text-align: left; white-space: nowrap; }
+#sayList button:hover { background: var(--yellow); }
+#sayList i { font-style: normal; opacity: 0.55; margin-right: 8px; }
+.touch #sayList i { display: none; }
+
 /* ---------- 비상정지 버튼 ---------- */
 .estop { position: absolute; top: 16px; right: 16px; padding: 14px; border-radius: 16px; background: var(--yellow); border-bottom: 5px solid #b98f06; pointer-events: auto; }
 #giveUp { width: 132px; height: 132px; border: 0; border-radius: 50%; background: radial-gradient(circle at 38% 30%, #ff6a5c, var(--red) 55%, #b01514); color: #fff; font-size: 28px; line-height: 1.12; font-weight: 900; box-shadow: 0 9px 0 var(--red-dark), 0 13px 12px rgba(0, 0, 0, 0.35); transform: translateY(-4px); }
@@ -96,8 +108,24 @@ kbd { display: inline-grid; place-items: center; min-width: 30px; height: 30px; 
 
 /* ---------- 시작 화면 ---------- */
 #title { position: fixed; inset: 0; z-index: 40; display: grid; align-items: center; padding: 5vh 7vw; overflow: auto; background: linear-gradient(90deg, rgba(18, 32, 40, 0.82), rgba(18, 32, 40, 0.55) 38%, transparent 62%); }
-.title-box { max-width: 420px; color: #fff; }
-#title h1 { font-size: clamp(84px, 15vw, 190px); line-height: 0.92; font-weight: 900; letter-spacing: -0.05em; white-space: nowrap; color: var(--yellow); }
+.title-box { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 28px 56px; color: #fff; }
+.title-copy { max-width: 440px; }
+#gate { width: 340px; }
+#gate:not(.solo) { padding: 18px; background: var(--case); color: var(--ink); border-radius: 18px; border-bottom: 5px solid var(--case-edge); }
+#gate:not(.solo) #start { width: 100%; }
+.field { display: flex; align-items: center; gap: 12px; font-weight: 800; white-space: nowrap; }
+.field input { flex: 1; min-width: 0; padding: 10px 12px; border: 2px solid var(--case-edge); border-radius: 8px; background: #fff; font: 700 16px var(--font); color: var(--ink); user-select: text; -webkit-user-select: text; }
+.lobby-head { display: flex; justify-content: space-between; margin: 16px 0 8px; font-weight: 800; font-size: 15px; }
+#total { font-weight: 600; font-variant-numeric: tabular-nums; }
+#servers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 16px; padding: 8px; background: var(--lcd); border-radius: 8px; box-shadow: inset 0 2px 5px rgba(27, 35, 29, 0.4); }
+#servers button { position: relative; overflow: hidden; border: 0; border-radius: 5px; padding: 6px 0 9px; background: var(--lcd-off); font-variant-numeric: tabular-nums; line-height: 1.2; }
+#servers b { display: block; font-size: 19px; font-weight: 900; }
+#servers span { font-size: 12px; font-weight: 700; }
+#servers i { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; background: currentColor; transform-origin: left; }
+#servers button[aria-checked="true"] { background: var(--ink); color: var(--lcd); }
+#servers button:disabled { opacity: 0.45; cursor: not-allowed; }
+#gateNote { margin-top: 10px; font-size: 14px; font-weight: 700; }
+#title h1 { font-size: clamp(84px, min(15vw, 24vh), 190px); line-height: 0.92; font-weight: 900; letter-spacing: -0.05em; white-space: nowrap; color: var(--yellow); }
 .title-lead { margin-top: 26px; font-size: 20px; font-weight: 700; line-height: 1.5; }
 .keys { display: flex; flex-wrap: wrap; gap: 14px 24px; margin: 24px 0 28px; }
 .keys div { display: flex; align-items: center; gap: 10px; }
@@ -111,6 +139,7 @@ kbd { display: inline-grid; place-items: center; min-width: 30px; height: 30px; 
 .btn:hover { filter: brightness(1.06); }
 .btn.primary { background: var(--red); color: #fff; }
 #start { font-size: 22px; padding: 17px 34px; }
+#start:disabled { filter: saturate(0.4); cursor: wait; }
 
 /* ---------- 결과 ---------- */
 #result { position: fixed; inset: 0; z-index: 50; display: grid; place-items: safe center; padding: 20px; overflow: auto; background: rgba(18, 26, 24, 0.66); }
@@ -197,6 +226,12 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .touch #progress:not([hidden]) ~ #toasts { top: calc(300px + env(safe-area-inset-top)); }
 .touch .toast { font-size: 14px; padding: 7px 12px; white-space: normal; text-align: center; }
 .touch #phone { right: calc(10px + env(safe-area-inset-right)); bottom: auto; top: calc(138px + env(safe-area-inset-top)); padding: 10px 14px 10px 10px; font-size: 15px; }
+.touch #crowdText { font-size: 12px; }
+.touch #feed { left: calc(10px + env(safe-area-inset-left)); top: auto; bottom: calc(206px + env(safe-area-inset-bottom)); max-width: 62vw; }
+.touch #feed p { font-size: 12px; }
+.touch #say { left: auto; right: calc(10px + env(safe-area-inset-right)); bottom: auto; top: calc(192px + env(safe-area-inset-top)); justify-items: end; }
+.touch #sayBtn { order: -1; padding: 11px 14px; font-size: 15px; }
+.touch #sayList button { padding: 12px 14px; }
 .touch #flash strong { font-size: clamp(34px, 10vw, 84px); }
 .touch #flash span { font-size: 15px; }
 .touch .popup .x { width: 36px; height: 32px; }
@@ -208,6 +243,9 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
   .touch #padJump { bottom: calc(18px + env(safe-area-inset-bottom)); width: 96px; height: 96px; }
   .touch #padE { bottom: calc(96px + env(safe-area-inset-bottom)); width: 70px; height: 70px; }
   .touch #progress { top: calc(10px + env(safe-area-inset-top)); left: calc(246px + env(safe-area-inset-left)); right: calc(130px + env(safe-area-inset-right)); width: auto; transform: none; }
+  .touch #feed { bottom: auto; top: calc(216px + env(safe-area-inset-top)); }
+  .touch #feed p:not(:last-child) { display: none; }
+  .touch #sayList { position: fixed; right: calc(132px + env(safe-area-inset-right)); bottom: 14px; }
   .touch #toasts, .touch #progress:not([hidden]) ~ #toasts { top: auto; bottom: 10px; width: calc(100vw - 340px); }
   .touch #prompt { bottom: 82px; }
   .touch #debuff { bottom: 82px; }
@@ -220,12 +258,18 @@ button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 /* 세로 화면 첫 화면: 제목은 위, 시작 버튼은 아래 */
 @media (orientation: portrait) {
   #title { align-items: end; background: linear-gradient(0deg, rgba(18, 32, 40, 0.94) 30%, rgba(18, 32, 40, 0.5) 62%, transparent); }
-  #title h1 { font-size: min(27vw, 190px); }
-  #start { width: 100%; }
+  #title h1 { font-size: min(27vw, 15vh, 190px); }
+  .title-box { width: 100%; gap: 20px; }
+  #gate, #start { width: 100%; }
+  .title-foot { display: none; }
 }
 @media (orientation: landscape) and (max-height: 480px) {
   #title { padding: 14px calc(24px + env(safe-area-inset-left)); align-items: center; }
-  .title-box { max-width: none; }
+  .title-box { flex-wrap: nowrap; align-items: center; gap: 24px; }
+  #gate:not(.solo) { flex: 0 0 320px; padding: 12px; }
+  .lobby-head { margin: 10px 0 6px; }
+  #servers { margin-bottom: 10px; }
+  .title-foot { display: none; }
   #title h1 { font-size: 64px; }
   #title h1 br { display: none; }
   .title-lead { margin-top: 12px; font-size: 16px; }

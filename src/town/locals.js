@@ -113,6 +113,7 @@ export class Cat {
     this.pos = new THREE.Vector3(SPOTS[0][0], 0, SPOTS[0][1]);
     this.happy = false;
     this.t = 0;
+    this.mesh.position.copy(this.pos);
   }
 
   update(dt, game) {

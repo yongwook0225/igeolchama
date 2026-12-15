@@ -1,5 +1,11 @@
 // 밸런스와 문구는 전부 여기서 조정한다.
 
+// 같이 하기 서버 주소(wss://...). 비어 있으면 혼자 하기로만 돈다.
+export const SERVER_URL = '';
+
+// 채팅 대신 쓰는 정해진 말. 순서가 서버로 가는 번호다.
+export const EMOTES = ['ㅋㅋㅋㅋ', '아 진짜', '참자 참자', '버튼 누르지 마', '같이 가요', '먼저 가세요', '집 어디예요', '포기할까'];
+
 export const PLAYER = {
   speed: 6,
   jump: 9.4,
@@ -46,6 +52,14 @@ export const COST = {
   ignorePopup: 2,
   endured: 7, // 거슬리는 걸 하나 참고 지나갔을 때
   catReward: 12,
+  pigeon: { patience: 4, bp: 18 },
+  preacher: { patience: 6, bp: 16 },
+  lawn: { patience: 5, bp: 8 },
+  vending: { patience: 2, bp: 9 },
+  drink: 5,
+  cutIn: { patience: 2, bp: 14 },
+  queueLeft: { patience: 4, bp: 12 },
+  bread: 15,
 };
 
 export const TEMPT = { slow: 0.5, boost: 1.75, boostLinger: 1.5, drunkAfter: 1, drunkSec: 9 };
@@ -60,6 +74,12 @@ export const ELEVATOR = { stallAt: 14, total: 15, hold: 3, grace: 0.6, top: 12 }
 
 export const SITE = { vanishDelay: 0.3, respawn: 2, killY: -5 };
 
+export const PIGEON = { x: -65, z: -33.5, count: 36, away: 7 };
+
+export const PREACHER = { x: -63, z: -20, speed: 5.2, talkSec: 5, giveUpSec: 22 };
+
+export const QUEUE = { ahead: 5, stepSec: 3.4, cuts: 2 };
+
 // 짧은 시간 연타 감지
 export const MASH = { count: 9, windowMs: 1300, cooldown: 3, knockback: 9 };
 
@@ -68,7 +88,7 @@ export const ANNOY = { firstDelay: 14, minGap: 13, maxGap: 22, popupChance: 0.45
 export const PHONE_DELAY = 6; // 시작하고 몇 초 뒤 '알림 1'이 뜨는지
 
 // 장소 이름은 결과 화면에만 나온다. 플레이 중에는 알려주지 않는다.
-export const PLACES = ['정류장', '횡단보도', '큰길', '먹자골목', '공사장', '좁은 골목', '집 앞', '엘리베이터', '옥상'];
+export const PLACES = ['정류장', '횡단보도', '큰길', '먹자골목', '공사장', '좁은 골목', '집 앞', '엘리베이터', '옥상', '공원', '시장', '지하철역 광장'];
 
 export const BADGES = [
   '부재중 전화 1통',

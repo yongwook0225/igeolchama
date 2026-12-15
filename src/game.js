@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CAMERA, COST, PHONE_DELAY, VITALS } from './config.js';
+import { CAMERA, COST, EMOTES, PHONE_DELAY, VITALS } from './config.js';
 import { Input } from './input.js';
 import { Sfx } from './audio.js';
 import { Fx } from './fx.js';
@@ -11,7 +11,11 @@ import { Stats } from './stats.js';
 import { hideResult, showResult } from './result.js';
 import { device } from './touch.js';
 import { canvasTex } from './textures.js';
+import { Net } from './net.js';
+import { Others } from './others.js';
 import { buildTown, HOME, PIT, START } from './town/map.js';
+import { MARKET, PARK, PLAZA } from './town/outskirts.js';
+import { BreadQueue, ParkLife, Pigeons, Preacher } from './town/outskirts-life.js';
 import { Street } from './town/street.js';
 import { Crooked } from './town/crooked.js';
 import { Temptations } from './town/tempt.js';
@@ -42,10 +46,13 @@ export class Game {
     const w = (this.world = new World(this.scene));
     const signs = buildTown(w);
     this.street = new Street(w);
+    this.crooked = new Crooked(w, signs);
     this.things = [
-      new Temptations(w), this.street, new Crooked(w, signs), new SlowWalkers(w),
-      new Cat(w), new ClawMachine(w), new Site(w), new Elevator(w),
+      new Temptations(w), this.street, this.crooked, new SlowWalkers(w), new Cat(w), new ClawMachine(w),
+      new Pigeons(w), new Preacher(w), new ParkLife(w), new BreadQueue(w), new Site(w), new Elevator(w),
     ];
+    this.others = new Others(this.scene);
+    this.net = new Net(this);
     w.flush();
     this.player = new Player(this.scene);
 
@@ -133,10 +140,13 @@ export class Game {
     this.pads?.reset();
     this.input.captureKeys = true;
     this.things.forEach((t) => t.reset());
+    if (this.net.on) this.crooked.sync(this.net.level);
+    this.sayT = 0;
     this.annoy.reset();
     this.ui.clear();
     this.fx.clear();
-    this.player.reset(START);
+    // 여럿이 한 점에 겹쳐 서지 않게 정류장 앞에 흩어 놓는다
+    this.player.reset([START[0] + (Math.random() - 0.5) * 8, 0, START[2] + (Math.random() - 0.5) * 3]);
     Object.assign(this.cam, { yaw: 0, pitch: CAMERA.pitch, dragT: 0 });
     this.snapCamera();
     this.state = 'playing';
@@ -186,12 +196,34 @@ export class Game {
     this.ui.toast(this.phone.n === 2 ? '새 알림 없음. 나왔더니 2가 됐다' : `또 없음. 이제 ${this.phone.n}이다`, 'bad');
   }
 
+  // 채팅 대신 정해진 말을 머리 위에 띄운다
+  say(n) {
+    if (!EMOTES[n] || this.state !== 'playing' || this.clock < this.sayT) return;
+    this.sayT = this.clock + 1;
+    this.others.sayMine(EMOTES[n]);
+    this.net.action('emote', n);
+    this.sfx.pop();
+  }
+
+  // 서버를 고르는 첫 화면으로
+  toTitle() {
+    hideResult();
+    this.net.leave();
+    this.state = 'title';
+    this.player.group.visible = false;
+    this.player.blob.visible = false;
+    document.getElementById('title').hidden = false;
+    dispatchEvent(new Event('title'));
+  }
+
   onPress(code) {
     if (code === 'KeyM') this.toggleMute();
     if (this.state === 'result' && code === 'KeyR' && performance.now() > this.resultAt + 400) { this.start(); return; }
     if (this.state !== 'playing') return;
     this.pressed.add(code);
     if (code === 'Space') this.player.pressJump();
+    const say = /^(?:Digit|Numpad)([1-8])$/.exec(code);
+    if (say) { this.say(say[1] - 1); return; }
     if (code === 'Escape') this.ui.toast('퇴근길에 일시정지는 없습니다');
     this.annoy.press();
   }
@@ -219,6 +251,7 @@ export class Game {
   win() {
     this.state = 'won';
     this.endT = 0;
+    this.net.action('won', this.place);
     this.player.locked = true;
     this.player.idle = 5;
     this.ui.clear();
@@ -235,7 +268,7 @@ export class Game {
     this.pads?.reset();
     this.ui.clear();
     document.getElementById('hud').hidden = true;
-    showResult({ cleared, place: this.place, reason: this.reason, stats: this.stats, life: this.stats.commit(cleared), onRestart: () => this.start() });
+    showResult({ cleared, place: this.place, reason: this.reason, stats: this.stats, life: this.stats.commit(cleared), onRestart: () => this.start(), onLeave: this.net.enabled ? () => this.toTitle() : null });
   }
 
   // ---- 루프 ----
@@ -243,6 +276,8 @@ export class Game {
     // 자투리 스텝이 생기지 않게 똑같은 길이로 나눈다
     const n = Math.max(1, Math.ceil(Math.min(dt, 0.1) / STEP - 0.05));
     for (let i = 0; i < n; i++) this.step(Math.min(dt, 0.1) / n);
+    this.net.update(dt);
+    this.others.update(Math.min(dt, 0.5), this);
     this.render(Math.min(dt, 0.1));
   }
 
@@ -308,6 +343,7 @@ export class Game {
       home: player.pos.y > 11.5 ? '우리 집 앞' : far < 2.5 ? '위로 4층' : `집까지 ${Math.round(far * 4)}m`,
       bearing: far < 2.5 || player.pos.y > 11.5 ? 0 : Math.atan2(dx, -dz) + this.cam.yaw,
       phone: this.phone.t <= 0 ? this.phone.n : 0,
+      crowd: this.net.on ? `${this.net.room}번 서버 ${this.net.count}명` : '',
     });
   }
 
@@ -339,6 +375,9 @@ export class Game {
     if (p.z > 6) return 0;
     if (p.z > -12) return 2;
     if (p.z < PIT.z0 - 1.5) return 6;
+    if (p.x > MARKET.x0 - 1) return 10;
+    if (p.x > PARK.x0 - 2) return 9;
+    if (p.x < PLAZA.x1) return 11;
     if (p.x > 30.5) return 5;
     if (p.x < -5) return 4;
     return 3;
@@ -355,6 +394,7 @@ export class Game {
       this.shake(0.12);
       if (this.endT > 1.5) {
         this.boomed = true;
+        this.net.action('gaveUp', this.place);
         p.group.visible = false;
         this.fx.explode(p.pos.x, p.pos.y + 0.8, p.pos.z);
         this.sfx.boom();

@@ -165,7 +165,7 @@ export function hideResult() {
   root.replaceChildren();
 }
 
-export function showResult({ cleared, place, reason, stats, life, onRestart }) {
+export function showResult({ cleared, place, reason, stats, life, onRestart, onLeave }) {
   const sheet = document.createElement('div');
   const actions = document.createElement('div');
   actions.className = 'actions';
@@ -204,6 +204,7 @@ export function showResult({ cleared, place, reason, stats, life, onRestart }) {
     actions.append(again);
   }
   actions.append(button('결과 복사', '', (b) => copy(shareText(headline, stats, rep), b)));
+  if (onLeave) actions.append(button('서버 바꾸기', '', onLeave));
   root.replaceChildren(sheet);
   root.hidden = false;
   root.scrollTop = 0;

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { signTex } from '../textures.js';
+import { buildOutskirts } from './outskirts.js';
 
 // 좌표: 북쪽이 -z. 출발은 남쪽 정류장, 집은 북서쪽 옥탑방.
 //   z  6~20  남쪽 인도와 정류장
@@ -7,7 +8,8 @@ import { signTex } from '../textures.js';
 //   x -5~5   먹자골목 (z=-54에서 공사로 막힘)
 //   x -34~-8 공사장 구덩이 (지름길)
 //   x 31~36  좁은 골목 (돌아가는 길)
-//   z -70~-62 집 앞 길
+//   z -70~-62 집 앞 길 (서쪽 광장과 동쪽 공원까지 이어진다)
+//   서쪽 x -82~-50 지하철역 광장, 동쪽 x 54~104 공원, x 106~118 시장
 export const START = [-4.2, 0, 11];
 export const SITE_ENTRY = [-3.4, 0, -40];
 export const HOME = { x: -28, z: -70.2, door: [-29.4, -79] };
@@ -99,22 +101,27 @@ export function buildTown(w) {
   // ---- 땅 (구덩이만 비워 둔다) ----
   const slab = (x0, x1, z0, z1, color) => w.box((x0 + x1) / 2, -4, (z0 + z1) / 2, x1 - x0, 8, z1 - z0, color, { solid: true, cam: false });
   const ASPHALT = 0x4a4f57;
-  slab(-95, 95, PIT.z1, 45, ASPHALT);
-  slab(PIT.x1, 95, PIT.z0, PIT.z1, 0x6d5a48);
-  slab(-95, PIT.x0, PIT.z0, PIT.z1, 0x6d5a48);
-  slab(-95, 95, -125, PIT.z0, ASPHALT);
+  slab(-230, 250, PIT.z1, 45, ASPHALT);
+  slab(PIT.x1, 250, PIT.z0, PIT.z1, 0x6d5a48);
+  slab(-230, PIT.x0, PIT.z0, PIT.z1, 0x6d5a48);
+  slab(-230, 250, -125, PIT.z0, ASPHALT);
   w.box(-21, -8.5, -46, 26, 1, 28, 0x54402f);
 
   const paint = (x0, x1, z0, z1, color, y = 0.02) => w.box((x0 + x1) / 2, y, (z0 + z1) / 2, x1 - x0, 0.03, z1 - z0, color);
-  paint(-95, 95, 6, 20, 0xa39a8e);
-  paint(-95, 95, -12, -6, 0xa39a8e);
-  for (const z of [6.1, -6.1]) w.box(0, 0.05, z, 190, 0.1, 0.25, 0xcfc8bb);
-  for (let x = -92; x < 92; x += 6) if (Math.abs(x) > 6) paint(x, x + 3, -0.12, 0.12, 0xe8d9a0);
+  paint(-230, 250, 6, 20, 0xa39a8e);
+  paint(-230, 250, -12, -6, 0xa39a8e);
+  for (const z of [6.1, -6.1]) w.box(10, 0.05, z, 480, 0.1, 0.25, 0xcfc8bb);
+  for (let x = -224; x < 244; x += 6) if (Math.abs(x) > 6) paint(x, x + 3, -0.12, 0.12, 0xe8d9a0);
   for (let z = -5.2; z < 5.6; z += 1.3) paint(-3.4, 3.4, z, z + 0.7, 0xeeeae0, 0.03);
   paint(-5, 5, -54, -12, 0x857f7a);
   paint(5, 31, -44, -36, 0x7c7873);
   paint(31, 36, -62, -12, 0x8b8377);
-  paint(-50, 36, -70, -62, 0x77746f);
+  paint(-106, 118, -70, -62, 0x77746f);
+  paint(-82, -50, -62, -12, 0xb5ab9a);
+  for (let x = -80; x < -50; x += 4) paint(x, x + 0.12, -62, -12, 0xa0968a, 0.035);
+  for (let z = -60; z < -12; z += 4) paint(-82, -50, z, z + 0.12, 0xa0968a, 0.035);
+  paint(54, 104, -62, -12, 0xc2ab86);
+  paint(106, 118, -62, -12, 0x8f8a84);
   paint(-8, -5, -44, -36, 0x6d5a48, 0.03);
 
   // ---- 남쪽 건물 ----
@@ -123,6 +130,20 @@ export function buildTown(w) {
   building(-13, 7, 20, 32, 14, BRICK, ['n'], { shops: true });
   building(7, 26, 20, 30, 19, PINKISH, ['n'], { shops: true });
   building(26, 50, 20, 32, 12, GREY, ['n'], { shops: true });
+  building(50, 70, 20, 31, 16, CREAM, ['n'], { shops: true });
+  building(70, 88, 20, 32, 11, BRICK, ['n'], { shops: true });
+  building(88, 108, 20, 30, 18, PINKISH, ['n'], { shops: true });
+  building(108, 130, 20, 32, 13, GREY, ['n'], { shops: true });
+  building(-70, -50, 20, 31, 15, PINKISH, ['n'], { shops: true });
+  building(-88, -70, 20, 32, 12, GREY, ['n'], { shops: true });
+  building(-110, -88, 20, 30, 17, BRICK, ['n'], { shops: true });
+  shop('n', 20, 60, 9, '곧 여는 빵집', '#b5651d', '#fff6e4', { crooked: 1 });
+  shop('n', 20, 79, 8, '아까 닫은 은행', '#2e6fb7', '#ffffff');
+  shop('n', 20, 98, 9, '폐업정리 7년째', '#d3201f', '#ffd23f', { crooked: -1 });
+  shop('n', 20, 118, 8, '남의 동네 부동산', '#e08b2c', '#1b1b1b');
+  shop('n', 20, -60, 9, '24시간 (밤엔 쉼)', '#1f7a4d', '#ffffff', { glass: 0xe6fff0 });
+  shop('n', 20, -79, 8, '잠시후 당구장', '#111111', '#7ee08a', { crooked: 1 });
+  shop('n', 20, -98, 9, '대기 47번 분식', '#e2442f', '#fff3c4');
   shop('n', 20, -22, 9, '회사', '#4a5560', '#ffffff', { glass: 0xcfe4ee });
   shop('n', 20, -7, 7, '야근 커피', '#3b2a22', '#f5e3c0');
   shop('n', 20, 2, 6.4, '반듯 치과', '#ffffff', '#1f7a8c', { crooked: 1 });
@@ -131,12 +152,14 @@ export function buildTown(w) {
   // ---- 먹자골목 ----
   building(-20, -5, -28, -12, 13, BRICK, ['s', 'e'], { shops: true });
   building(-35, -20, -28, -12, 16, CREAM, ['s'], { shops: true });
-  building(-50, -35, -30, -12, 11, GREY, ['s'], { shops: true });
+  building(-50, -35, -30, -12, 11, GREY, ['s', 'w'], { shops: true });
   building(5, 18, -36, -12, 14, CREAM, ['s', 'w', 'n'], { shops: true });
   building(18, 31, -36, -12, 12, BRICK, ['s', 'n', 'e'], { shops: true });
   building(5, 31, -62, -44, 13, PINKISH, ['s', 'w', 'e', 'n'], { shops: true });
-  building(36, 52, -38, -12, 13, GREY, ['s', 'w']);
-  building(36, 52, -62, -38, 15, BRICK, ['w']);
+  building(36, 52, -38, -12, 13, GREY, ['s', 'w', 'e']);
+  building(36, 52, -62, -38, 15, BRICK, ['w', 'n', 'e']);
+  building(118, 138, -62, -12, 22, CREAM, ['s', 'w', 'n']);
+  building(-106, -82, -62, -12, 27, CREAM, ['s', 'e', 'n']);
   shop('e', -5, -17.5, 8.4, '편의점 25시', '#1f7a4d', '#ffffff', { glass: 0xe6fff0 });
   shop('e', -5, -25, 5, '세탁', '#2e6fb7', '#ffffff', { crooked: 1 });
   shop('w', 5, -16, 6, '인형뽑기', '#e2559b', '#ffffff', { glass: 0xffc7e6 });
@@ -152,13 +175,27 @@ export function buildTown(w) {
   shop('n', -36, 20, 9, '오래된 철물', '#5a6664', '#ffffff');
 
   // ---- 집 앞 길 ----
-  building(-64, -50, -84, -56, 14, CREAM, ['e']);
-  building(-50, -34.6, -56, -30, 12, BRICK, ['n']);
+  building(-122, -106, -86, -56, 14, GREY, ['e']);
+  building(-106, -86, -86, -70, 13, BRICK, ['s'], { shops: true });
+  building(-86, -67, -86, -70, 17, PINKISH, ['s'], { shops: true });
+  building(-67, -50, -86, -70, 12, CREAM, ['s'], { shops: true });
+  building(-50, -34.6, -56, -30, 12, BRICK, ['n', 'w']);
   building(-50, -36, -86, -70, 15, GREY, ['s'], { shops: true });
   building(-20, -4, -86, -70, 16, CREAM, ['s'], { shops: true });
   building(-4, 14, -86, -70, 14, BRICK, ['s'], { shops: true });
   building(14, 34, -86, -70, 18, GREY, ['s'], { shops: true });
-  building(34, 54, -86, -62, 13, PINKISH, ['s', 'w']);
+  building(34, 54, -86, -70, 13, PINKISH, ['s'], { shops: true });
+  building(54, 74, -86, -70, 15, BRICK, ['s'], { shops: true });
+  building(74, 96, -86, -70, 12, CREAM, ['s'], { shops: true });
+  building(96, 118, -86, -70, 17, GREY, ['s'], { shops: true });
+  building(118, 134, -86, -62, 14, PINKISH, ['w']);
+  shop('s', -70, 44, 9, '주인 잠깐 나감', '#5a6664', '#ffffff');
+  shop('s', -70, 64, 9, '균형 잡힌 액자', '#1b1b1b', '#f5c518', { crooked: -1 });
+  shop('s', -70, 85, 10, '1+1 안 되는 마트', '#f5c518', '#1b1b1b');
+  shop('s', -70, 107, 9, '부재중 치킨', '#e2442f', '#ffffff', { crooked: 1 });
+  shop('s', -70, -58, 8, '마음수련 헬스', '#2f5d57', '#ffffff');
+  shop('s', -70, -76, 9, '거의 다 온 꽃집', '#e2559b', '#ffffff', { crooked: 1 });
+  shop('s', -70, -96, 9, '반만 여는 서점', '#3b2a22', '#f5e3c0');
   shop('s', -70, 22, 9, '제자리 이사', '#2f5d57', '#ffffff', { crooked: -1 });
   shop('s', -70, 5, 9, '새벽 슈퍼', '#f5c518', '#1b1b1b');
   shop('s', -70, -12, 9, '균형 필라테스', '#f3d9e2', '#7a2f4f', { crooked: 1 });
@@ -167,6 +204,7 @@ export function buildTown(w) {
   buildHome(w, windows);
   buildSiteFence(w, building);
   buildStreet(w);
+  buildOutskirts(w, board);
 
   // 먹자골목 북쪽 끝은 공사로 막혀 있다
   w.box(0, 1, -54.4, 10, 2, 0.4, 0xe8762c, { solid: true });
@@ -180,17 +218,18 @@ export function buildTown(w) {
   w.box(0, 2, -54.3, 0.2, 2, 0.2, 0x3a3f3d);
 
   // 동네 끝의 보이지 않는 벽
-  w.collider(-51, -50, -1, 30, -62, 21, false);
-  w.collider(50, 51, -1, 30, -62, 21, false);
-  w.collider(-51, 51, -1, 30, -88, -86, false);
+  w.collider(-106, -105.2, -1, 30, -62, 21, false);
+  w.collider(125.2, 126, -1, 30, -62, 21, false);
+  w.collider(-107, 120, -1, 30, -88, -86, false);
+  w.collider(-107, 127, -1, 30, 20, 21, false);
 
   // 멀리 보이는 동네
-  for (let i = 0; i < 46; i++) {
-    const a = (i / 46) * Math.PI * 2 + rnd() * 0.1;
-    const r = 96 + rnd() * 40;
-    const [x, z, h] = [Math.cos(a) * r, -30 + Math.sin(a) * r, 9 + rnd() * 24];
+  for (let i = 0; i < 64; i++) {
+    const a = (i / 64) * Math.PI * 2 + rnd() * 0.1;
+    const r = rnd() * 40;
+    const [x, z, h] = [10 + Math.cos(a) * (165 + r), -30 + Math.sin(a) * (100 + r), 11 + rnd() * 24];
     w.box(x, h / 2, z, 9 + rnd() * 8, h, 9 + rnd() * 8, [0x7d6f7c, 0x8c7a80, 0x6f6878][i % 3], { ry: a });
-    for (let k = 0; k < 3; k++) w.box(x * 0.94, 3 + rnd() * h * 0.8, -30 + (z + 30) * 0.94, 1.6, 1.2, 1.6, WARM, { glow: true });
+    for (let k = 0; k < 3; k++) w.box(x + (10 - x) * 0.04, 3 + rnd() * h * 0.8, z + (-30 - z) * 0.07, 1.6, 1.2, 1.6, WARM, { glow: true });
   }
   return signs;
 }
@@ -271,7 +310,7 @@ function buildStreet(w) {
   board(w, '막차 끊김', -6, 2.9, 8.3, 1.5, 0.6, '#2e6fb7', '#ffffff');
 
   // 가로등과 가로수
-  for (let x = -44; x <= 44; x += 11) {
+  for (let x = -99; x <= 121; x += 11) {
     if (Math.abs(x) < 5) continue;
     for (const [z, s] of [[7, -1], [-7, 1]]) {
       w.box(x, 2.8, z, 0.14, 5.6, 0.14, 0x3a3f3d);
@@ -288,7 +327,7 @@ function buildStreet(w) {
     }
   }
   // 전봇대와 전선
-  const poles = [[-4.4, -13.5], [-4.4, -27.5], [-4.4, -44.6], [35.4, -14], [35.4, -34], [35.4, -54], [-18, -62.6], [2, -62.6], [22, -62.6]];
+  const poles = [[-4.4, -13.5], [-4.4, -27.5], [-4.4, -44.6], [35.4, -14], [35.4, -34], [35.4, -54], [-18, -62.6], [2, -62.6], [22, -62.6], [46, -62.7], [116, -62.7]];
   for (const [x, z] of poles) {
     w.cyl(x, 4, z, 0.14, 0.2, 8, 0x9b958c, { seg: 8 });
     w.collider(x - 0.2, x + 0.2, 0, 8, z - 0.2, z + 0.2, false);
@@ -299,6 +338,7 @@ function buildStreet(w) {
     w.box(-4.4 + dx, 7.5, -29, 0.03, 0.03, 31.4, 0x22262a);
     w.box(35.4 + dx, 7.5, -34, 0.03, 0.03, 40, 0x22262a);
     w.box(2, 7.5, -62.6 + dx, 40, 0.03, 0.03, 0x22262a);
+    w.box(69, 7.5, -62.9 + dx, 94, 0.03, 0.03, 0x22262a);
   }
   // 골목 짐: 화분, 박스, 오토바이 대신 쌓인 상자
   for (const [x, z, c] of [[4.3, -20, 0xb5651d], [4.3, -27.6, 0xb5651d], [-4.3, -21.8, 0x5a6664], [4.2, -45.4, 0xc9a06a], [31.6, -20, 0xb5651d], [35.4, -27, 0xc9a06a]]) {

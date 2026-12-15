@@ -44,20 +44,34 @@ export class Crooked {
     game.hurt(COST.fixSign);
     game.sfx.snap();
     game.ui.toast('착. 이제 반듯하다', 'good');
+    const shared = game.net.on;
+    if (shared) game.net.action('sign', this.signs.indexOf(s));
     this.later(0.8, () => {
-      this.level++;
-      const deg = Math.min(SIGNS.maxDeg, SIGNS.baseDeg + this.level * SIGNS.perFix);
-      this.signs.forEach((o, i) => {
-        // 처음엔 절반만, 그다음부터는 동네 전체가 기운다
-        if (o === s || (this.level === 1 && i % 2 && !o.crooked)) return;
-        const dir = o.want ? Math.sign(o.want) : (i % 3 ? 1 : -1);
-        o.want = dir * rad(deg * (0.7 + ((i * 37) % 10) / 16));
-      });
+      if (!shared) { this.level++; this.tiltAll(s); }
       game.sfx.creak();
       game.shake(0.15);
       game.ui.toast(n === 1 ? '끼익. 옆 간판들이 조금 더 기울었다' : n === 2 ? '이번엔 동네 간판이 다 기울었다' : '그만 고치자. 점점 심해진다', 'bad');
     });
     this.later(9, () => { if (Math.abs(s.want) < 0.01) s.want = rad(SIGNS.baseDeg) * (n % 2 ? 1 : -1); });
+  }
+
+  // 고친 횟수(level)만큼 나머지 간판이 기운다
+  tiltAll(except) {
+    const deg = Math.min(SIGNS.maxDeg, SIGNS.baseDeg + this.level * SIGNS.perFix);
+    this.signs.forEach((o, i) => {
+      // 처음엔 절반만, 그다음부터는 동네 전체가 기운다
+      if (o === except || (this.level <= 1 && i % 2 && !o.crooked)) return;
+      const dir = o.want ? Math.sign(o.want) : (i % 3 ? 1 : -1);
+      o.want = dir * rad(deg * (0.7 + ((i * 37) % 10) / 16));
+    });
+  }
+
+  // 서버가 알려준 동네의 기울기. index 는 방금 누가 고친 간판
+  sync(level, index = -1) {
+    this.level = level;
+    if (level > 0) this.tiltAll(this.signs[index]);
+    else for (const s of this.signs) s.want = s.crooked * rad(SIGNS.baseDeg);
+    if (this.signs[index]) this.signs[index].want = 0;
   }
 
   fixTile(t, game) {

@@ -4,8 +4,9 @@ import { bake } from '../world.js';
 import { FONT } from '../textures.js';
 
 const ROAD = 5.5; // |z| 이 이보다 작으면 차도
-const LOOP = 86;
-const CAR_COLORS = [0xe9e4da, 0x2f3b45, 0xb8bec2, 0xd3201f, 0xf5a623, 0x2e6fb7];
+const LOOP = 170;
+const PER_LANE = 5;
+const CAR_COLORS = [0xe9e4da, 0x2f3b45, 0xb8bec2, 0x5a6664, 0xd9c6a5, 0xd3201f, 0xf5a623, 0x2e6fb7, 0x2b3036, 0xe9e4da];
 
 // 안 바뀌는 신호등과 큰길의 차들
 export class Street {
@@ -29,9 +30,9 @@ export class Street {
     world.box(4.3, 1.15, 7.36, 0.34, 0.5, 0.16, 0xf5c518);
     this.button = world.mesh(0.2, 0.2, 0.1, new THREE.MeshBasicMaterial({ color: 0xd3201f }), 4.3, 1.15, 7.48);
 
-    this.cars = [3, -3].flatMap((z, lane) => [0, 1, 2].map((i) => {
+    this.cars = [3, -3].flatMap((z, lane) => Array.from({ length: PER_LANE }, (_, i) => {
       const dir = lane ? -1 : 1;
-      const c = CAR_COLORS[lane * 3 + i];
+      const c = CAR_COLORS[lane * PER_LANE + i];
       const mesh = bake([
         [0, 0.62, 0, 4.2, 0.7, 1.8, c], [-0.2, 1.2, 0, 2.3, 0.62, 1.6, 0x2b3640], [-0.2, 1.55, 0, 2.1, 0.1, 1.5, c],
         [1.3, 0.34, 0.8, 0.7, 0.68, 0.24, 0x16191b], [-1.3, 0.34, 0.8, 0.7, 0.68, 0.24, 0x16191b],
@@ -41,7 +42,7 @@ export class Street {
       ]);
       mesh.rotation.y = dir > 0 ? 0 : Math.PI;
       world.scene.add(mesh);
-      return { mesh, z, dir, x0: dir * (-60 + i * 46 + lane * 13), x: 0, v: 14 };
+      return { mesh, z, dir, x0: dir * (-LOOP + 30 + i * 66 + lane * 13 + (i % 2) * 9), x: 0, v: 14 };
     }));
     this.reset();
   }
@@ -86,7 +87,8 @@ export class Street {
       this.started = true;
       game.see('signal');
     }
-    if (this.started) this.tickSignal(dt, game);
+    if (game.net.on) this.followServer(game);
+    else if (this.started) this.tickSignal(dt, game);
     this.draw();
     this.updateCrossing(game);
     this.updateCars(dt, game);
@@ -94,8 +96,8 @@ export class Street {
     const d = Math.hypot(p.x - 4.3, p.z - 8);
     if (d < 2.6 && this.state === 'red') {
       game.offer(d, '신호등 버튼 누르기', () => {
-        this.left = Math.min(SIGNAL.max, Math.ceil(this.left) + SIGNAL.perPress);
-        this.stuck = 0;
+        if (game.net.on) game.net.action('button');
+        else { this.left = Math.min(SIGNAL.max, Math.ceil(this.left) + SIGNAL.perPress); this.stuck = 0; }
         const n = ++game.stats.did.button;
         game.hurt(COST.signalButton);
         game.sfx.tick(true);
@@ -103,6 +105,17 @@ export class Street {
       });
     }
     this.button.position.z = 7.48 - (game.pressed.has('KeyE') && d < 2.6 ? 0.04 : 0);
+  }
+
+  // 같은 서버 사람들은 같은 신호를 본다
+  followServer(game) {
+    const was = this.state + Math.ceil(this.left);
+    const before = this.state;
+    this.state = game.net.signal.green ? 'green' : 'red';
+    this.left = game.net.signal.left;
+    if (game.place !== 1) return;
+    if (before !== this.state && this.state === 'green') game.sfx.ding();
+    else if (was !== this.state + Math.ceil(this.left)) game.sfx.tick(this.state === 'green');
   }
 
   tickSignal(dt, game) {

@@ -69,7 +69,7 @@ export class TouchPads {
     for (const id of ['hud', 'scene', 'annoy']) $(id).addEventListener('contextmenu', (e) => { if (device.touch) e.preventDefault(); });
 
     addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') setTouch(true); }, true);
-    addEventListener('keydown', () => setTouch(false), true);
+    addEventListener('keydown', (e) => { if (e.target.tagName !== 'INPUT') setTouch(false); }, true);
     setTouch(matchMedia('(pointer: coarse)').matches);
   }
 

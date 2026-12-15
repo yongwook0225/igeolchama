@@ -66,10 +66,25 @@ export class World {
     return m;
   }
 
+  // 40m 칸마다 한 덩어리로 굽는다. 안 보이는 칸은 그리지 않는다
   flush() {
-    const a = new THREE.Mesh(mergeGeometries(this.lit), VERTEX_LIT);
-    a.castShadow = a.receiveShadow = true;
-    this.scene.add(a, new THREE.Mesh(mergeGeometries(this.glowing), VERTEX_GLOW));
+    const bakeChunks = (list, mat, shadow) => {
+      const chunks = new Map();
+      for (const g of list) {
+        g.computeBoundingBox();
+        const b = g.boundingBox;
+        const key = b.max.x - b.min.x > 60 ? 'big' : `${Math.floor((b.min.x + b.max.x) / 80)},${Math.floor((b.min.z + b.max.z) / 80)}`;
+        if (!chunks.has(key)) chunks.set(key, []);
+        chunks.get(key).push(g);
+      }
+      for (const part of chunks.values()) {
+        const m = new THREE.Mesh(mergeGeometries(part), mat);
+        m.castShadow = m.receiveShadow = shadow;
+        this.scene.add(m);
+      }
+    };
+    bakeChunks(this.lit, VERTEX_LIT, true);
+    bakeChunks(this.glowing, VERTEX_GLOW, false);
     this.lit = [];
     this.glowing = [];
   }

@@ -33,7 +33,7 @@ export class UI {
   text(id, v) { this.set(id, v, () => { $(id).textContent = v; }); }
   show(id, on) { this.set(`show:${id}`, !!on, () => { $(id).hidden = !on; }); }
 
-  hud({ patience, bp, time, falls, fails, invertT, home, bearing, phone }) {
+  hud({ patience, bp, time, falls, fails, invertT, home, bearing, phone, crowd }) {
     const p = Math.max(0, Math.ceil(patience));
     this.set('p', p, () => {
       $('patienceNum').innerHTML = [...String(p).padStart(3, ' ')].map(digit).join('');
@@ -51,6 +51,9 @@ export class UI {
     this.text('clock', `${time.toFixed(1)}초`);
     this.text('fails', `추락 ${falls} · 실패 ${fails}`);
     this.text('homeText', home);
+    this.show('crowdText', crowd);
+    this.show('say', crowd);
+    if (crowd) this.text('crowdText', crowd);
     const deg = Math.round((bearing * 180) / Math.PI / 5) * 5;
     this.set('arrow', deg, () => { $('homeArrow').style.transform = `rotate(${deg}deg)`; });
     this.show('debuff', invertT > 0);
@@ -91,6 +94,16 @@ export class UI {
     setTimeout(() => t.remove(), 2500);
   }
 
+  // 다른 사람들 소식
+  feed(text) {
+    const box = $('feed');
+    while (box.children.length >= 3) box.firstChild.remove();
+    const t = document.createElement('p');
+    t.textContent = text;
+    box.append(t);
+    setTimeout(() => t.remove(), 5000);
+  }
+
   flash(big, small = '', kind = '') {
     const f = $('flash');
     clearTimeout(this.flashTimer);
@@ -122,6 +135,7 @@ export class UI {
     clearTimeout(this.flashTimer);
     $('flash').hidden = true;
     $('toasts').replaceChildren();
+    $('sayList').hidden = true;
     this.clearWarnings();
     this.progress(null);
     this.prompt(null);
