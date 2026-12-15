@@ -146,7 +146,7 @@ export class Game {
     this.ui.clear();
     this.fx.clear();
     // 여럿이 한 점에 겹쳐 서지 않게 정류장 앞에 흩어 놓는다
-    this.player.reset([START[0] + (Math.random() - 0.5) * 8, 0, START[2] + (Math.random() - 0.5) * 3]);
+    this.player.reset([START[0] + 0.5 + Math.random() * 7, 0, START[2] + (Math.random() - 0.5) * 3]);
     Object.assign(this.cam, { yaw: 0, pitch: CAMERA.pitch, dragT: 0 });
     this.snapCamera();
     this.state = 'playing';
