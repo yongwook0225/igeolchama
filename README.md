@@ -3,6 +3,8 @@
 퇴근하고 집에 가는 게임. 동네 하나를 자유롭게 돌아다니는 동안 거슬리는 것들이 인내심을 시험한다.
 Vite + Vanilla JS + Three.js. 모델, 텍스처, 소리는 전부 코드로 만들고 외부 에셋은 쓰지 않는다.
 
+플레이: https://zhfpdlwmej-creator.github.io/igeolchama/
+
 ```
 npm install
 npm run dev      # http://localhost:5191
@@ -31,3 +33,5 @@ npm run build    # dist/
 | `src/result.js` | 진단서, 인증서, 복사와 이미지 저장 |
 
 개발 서버에서는 콘솔의 `__game`으로 상태를 볼 수 있다. 예: `__game.player.place([-28, 0, -66])` (집 앞)
+
+배포: `main`에 push하면 GitHub Actions(`.github/workflows/deploy.yml`)가 빌드해서 GitHub Pages에 올린다
