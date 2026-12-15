@@ -62,7 +62,7 @@ export class Player {
     this.grounded = false; this.ground = null;
     this.locked = false; this.ghost = false;
     this.invertT = 0; this.coyote = 0; this.buffer = 0; this.idle = 0; this.walk = 0; this.yaw = Math.PI;
-    this.spin = 0; this.mood = 0; this.trip = 0;
+    this.spin = 0; this.mood = 0; this.trip = 0; this.air = 0; this.amp = 0;
     this.rig.rotation.set(0, 0, 0);
     this.group.visible = true; this.blob.visible = true;
     this.cig.visible = this.snack.visible = false;
@@ -126,7 +126,9 @@ export class Player {
     this.grounded = false; this.ground = null;
     this.move('x', (this.vel.x + this.knock.x) * dt, colliders);
     this.move('z', (this.vel.z + this.knock.z) * dt, colliders);
-    const dy = this.vel.y * dt - 0.5 * PLAYER.gravity * dt * dt;
+    let dy = this.vel.y * dt - 0.5 * PLAYER.gravity * dt * dt;
+    // dt가 아주 짧으면 거의 안 내려가서 바닥을 놓친다. 서 있던 중이면 발밑을 조금 더 짚어 본다.
+    if (wasGrounded && this.vel.y <= 0) dy = Math.min(dy, -0.01);
     this.vel.y -= PLAYER.gravity * dt;
     this.move('y', dy, colliders);
     this.knock.multiplyScalar(Math.max(0, 1 - dt * 5));
@@ -149,10 +151,12 @@ export class Player {
     let diff = ((want - this.yaw + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
     this.yaw += diff * Math.min(1, dt * 12);
 
-    const amp = this.moving && this.grounded ? 0.75 : 0;
-    if (amp) this.walk += dt * 11 * Math.sqrt(this.speedMul);
-    const sw = Math.sin(this.walk) * amp;
-    const air = this.grounded ? 0 : 1;
+    const walking = this.moving && this.grounded;
+    this.amp += ((walking ? 0.6 : 0) - this.amp) * Math.min(1, dt * 14);
+    if (walking) this.walk += dt * 11 * Math.sqrt(this.speedMul);
+    const sw = Math.sin(this.walk) * this.amp;
+    this.air += ((this.grounded ? 0 : 1) - this.air) * Math.min(1, dt * 14);
+    const air = this.air;
     this.legL.rotation.x = sw - air * 0.5; this.legR.rotation.x = -sw + air * 0.6;
     this.armL.rotation.x = -sw - air * 2.4; this.armR.rotation.x = sw - air * 2.4;
     this.trip = Math.max(0, this.trip - dt * 3);

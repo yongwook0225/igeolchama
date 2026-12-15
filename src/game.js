@@ -240,12 +240,9 @@ export class Game {
 
   // ---- 루프 ----
   frame(dt) {
-    let left = Math.min(dt, 0.1);
-    while (left > 1e-6) {
-      const s = Math.min(left, STEP);
-      this.step(s);
-      left -= s;
-    }
+    // 자투리 스텝이 생기지 않게 똑같은 길이로 나눈다
+    const n = Math.max(1, Math.ceil(Math.min(dt, 0.1) / STEP - 0.05));
+    for (let i = 0; i < n; i++) this.step(Math.min(dt, 0.1) / n);
     this.render(Math.min(dt, 0.1));
   }
 
