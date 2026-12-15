@@ -7,7 +7,7 @@
 .nb { flex: 1 1 0; min-width: 0; height: 100%; display: flex; align-items: center; gap: 10px; color: inherit; text-decoration: none; word-break: keep-all; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; touch-action: manipulation; }
 .nb:focus-visible { outline: 2px solid #f5c518; outline-offset: -2px; }
 .nb ~ .nb { display: none; }
-.nb-icon { flex: none; width: 32px; height: 32px; }
+.nb-icon { flex: none; width: 32px; height: 32px; border-radius: 22%; }
 .nb-text { flex: 1 1 0; min-width: 0; display: grid; gap: 2px; line-height: 1.25; }
 .nb b, .nb-copy { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nb b { font-size: 14px; font-weight: 700; }
